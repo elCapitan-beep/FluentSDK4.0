@@ -1,0 +1,122 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.sc_category = void 0;
+const db_1 = require("../../db");
+exports.sc_category = (0, db_1.Table)({
+    name: 'sc_category',
+    extends: 'sys_metadata',
+    schema: {
+        active: (0, db_1.BooleanColumn)({ mandatory: false, label: 'Active', read_only: false, active: true, default: true }),
+        description: (0, db_1.TranslatedTextColumn)({ mandatory: false, label: 'Description', read_only: false, active: true }),
+        entitlement_script: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Entitlement script',
+            read_only: false,
+            active: true,
+            column_type: 'script_plain',
+        }),
+        header_icon: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Header icon',
+            read_only: false,
+            active: true,
+            column_type: 'user_image',
+        }),
+        homepage_image: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Homepage image',
+            read_only: false,
+            active: true,
+            column_type: 'user_image',
+        }),
+        homepage_renderer: (0, db_1.ReferenceColumn)({
+            mandatory: true,
+            label: 'Homepage renderer',
+            read_only: false,
+            active: true,
+            default: '47ebe8aa3742300054b6a3549dbe5dfa',
+            referenceTable: 'sc_homepage_renderer',
+        }),
+        icon: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Icon',
+            read_only: false,
+            active: true,
+            column_type: 'user_image',
+        }),
+        image: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Image',
+            read_only: false,
+            active: true,
+            column_type: 'image',
+        }),
+        location: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Location',
+            read_only: false,
+            active: true,
+            referenceTable: 'cmn_location',
+        }),
+        mobile_hide_description: (0, db_1.BooleanColumn)({
+            mandatory: false,
+            label: 'Hide description (classic mobile browsing)',
+            read_only: false,
+            active: true,
+            default: false,
+        }),
+        mobile_picture: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Classic Mobile Picture',
+            read_only: false,
+            active: true,
+            column_type: 'user_image',
+        }),
+        mobile_subcategory_render_type: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Mobile Subcategory Render Type',
+            read_only: false,
+            active: true,
+            default: 'list',
+            maxLength: 40,
+            dropdown: 'dropdown_without_none',
+            choices: {
+                card: { label: 'Card', sequence: 1, inactive: false, language: 'en' },
+                list: { label: 'List', sequence: 0, inactive: false, language: 'en' },
+            },
+        }),
+        module: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Module link',
+            read_only: false,
+            active: true,
+            referenceTable: 'sys_app_module',
+        }),
+        order: (0, db_1.IntegerColumn)({ mandatory: false, label: 'Order', read_only: false, active: true, default: 0 }),
+        parent: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Parent',
+            read_only: false,
+            active: true,
+            referenceTable: 'sc_category',
+        }),
+        roles: (0, db_1.UserRolesColumn)({ mandatory: false, label: 'Roles', read_only: false, active: true }),
+        sc_catalog: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Catalog',
+            read_only: false,
+            active: true,
+            default: 'javascript: new Category().getDefaultCatalogValue();',
+            referenceTable: 'sc_catalog',
+        }),
+        sys_id: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Sys ID',
+            read_only: false,
+            active: true,
+            column_type: 'GUID',
+        }),
+        title: (0, db_1.TranslatedTextColumn)({ mandatory: true, label: 'Title', read_only: false, active: true }),
+    },
+});
+//# sourceMappingURL=sc_category.now.js.map

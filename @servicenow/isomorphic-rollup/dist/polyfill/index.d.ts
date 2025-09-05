@@ -1,0 +1,11 @@
+import type { FilterPattern } from "@rollup/pluginutils";
+import type { InputPluginOption } from "rollup";
+import { PolyfillFilter } from "./modules";
+export type PolyFillOptions = {
+    exclude?: FilterPattern;
+    sourceMap?: boolean;
+    baseDir?: string;
+    polyfillFilter?: Partial<PolyfillFilter>;
+};
+declare function polyfill(opts?: PolyFillOptions): InputPluginOption;
+export default polyfill;

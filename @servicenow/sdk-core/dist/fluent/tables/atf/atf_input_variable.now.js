@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.atf_input_variable = void 0;
+const db_1 = require("../../../db");
+const model_table = (0, db_1.TableNameColumn)({});
+exports.atf_input_variable = (0, db_1.Table)({
+    name: 'atf_input_variable',
+    schema: {
+        element: (0, db_1.StringColumn)({}),
+        model_table,
+        model_id: (0, db_1.DocumentIdColumn)({ dependent: model_table }),
+    },
+});
+//# sourceMappingURL=atf_input_variable.now.js.map

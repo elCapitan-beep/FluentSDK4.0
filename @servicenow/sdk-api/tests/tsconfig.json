@@ -1,0 +1,26 @@
+{
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "strictNullChecks": false,
+        "exactOptionalPropertyTypes": false,
+        "noEmit": true
+    },
+    "references": [
+        {
+            "path": ".."
+        }
+    ],
+    "include": [
+        "."
+    ],
+    "exclude": [
+        "**/node_modules/*",
+        "**/dist/*",
+        "**/jest.config.ts",
+        "**/*.now.ts",
+        "**/apps/*",
+        "**/app/*",
+        "**/projects/*",
+        "**/project/*"
+    ]
+}

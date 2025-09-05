@@ -1,0 +1,19 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.sys_ux_page_registry = void 0;
+const db_1 = require("../../db");
+const admin_panel_table = (0, db_1.TableNameColumn)({});
+exports.sys_ux_page_registry = (0, db_1.Table)({
+    name: 'sys_ux_page_registry',
+    schema: {
+        title: (0, db_1.StringColumn)({}),
+        active: (0, db_1.BooleanColumn)({}),
+        admin_panel_table,
+        admin_panel: (0, db_1.DocumentIdColumn)({ dependent: admin_panel_table }),
+        parent_app: (0, db_1.ReferenceColumn)({ referenceTable: 'sys_ux_app' }),
+        path: (0, db_1.StringColumn)({}),
+        root_macroponent: (0, db_1.ReferenceColumn)({ referenceTable: 'sys_ux_macroponent' }),
+        page: (0, db_1.ReferenceColumn)({ referenceTable: 'sys_ux_page' }),
+    },
+});
+//# sourceMappingURL=sys_ux_page_registry.now.js.map

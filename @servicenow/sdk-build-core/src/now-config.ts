@@ -1,0 +1,337 @@
+import { parsePackageJson } from './app'
+import * as z from 'zod'
+import { path } from './path'
+import { FileSystem } from './fs'
+import type { Logger } from './logger'
+import { Validator as JsonSchemaValidator, type ValidationError } from 'jsonschema'
+import { readJson } from './json'
+import { Compiler } from './compiler'
+import { GUID } from './guid'
+
+export type NowConfig = z.output<typeof NowConfigSchema>
+export type NowConfigOptions = z.input<typeof NowConfigSchema>
+
+type DeprecatedField = {
+    replacedBy?: string
+    transfer?: boolean
+}
+
+const NowConfigSchema = z
+    .object({
+        scope: z.string(),
+        scopeId: z.string(),
+        name: z.string().optional(),
+        serverModulesDir: z.string().default(path.join('src', 'server')),
+        modulePaths: z.record(z.string(), z.string()).default({}),
+        metadataDir: z.string().default('metadata'),
+        fluentDir: z.string().default(path.join('src', 'fluent')),
+        clientDir: z.string().default(path.join('src', 'client')),
+        typesDir: z.string().default(path.join('@types', 'servicenow')),
+        generatedDir: z.string().default(`generated`),
+        staticContentDir: z.string().default(path.join('dist', 'static')),
+        staticContentPaths: z.record(z.string(), z.string()).default({
+            'src/client/*.html': 'dist/static/*.html',
+        }),
+        appOutputDir: z.string().default(path.join('dist', 'app')),
+        packOutputDir: z.string().default('target'),
+        npmUpdateCheck: z.literal(false).or(z.number()).default(10),
+        dependencies: z
+            .object({
+                applications: z
+                    .record(
+                        z.string(),
+                        z.object({
+                            tables: z.array(z.string()).or(z.literal('*')).optional(),
+                        })
+                    )
+                    .optional(),
+            })
+            .optional(),
+        ignoreTransformTableList: z.array(z.string()).default([]),
+        tsconfigPath: z.string().optional(),
+        scripts: z.record(z.string(), z.string()).default({
+            prebuild: 'now.prebuild.mjs',
+            postbuild: 'now.postbuild.mjs',
+        }),
+        tableOutputFormat: z.enum(['bootstrap', 'component']).default('bootstrap'),
+
+        moduleDir: z.string().optional(), // Deprecated
+        compileOutputDir: z.string().optional(), // Deprecated
+        sourceDir: z.string().optional(), // Deprecated
+        transpiledSourceDir: z.string().optional(), // Deprecated
+
+        // SYS_APP UI values
+        active: z.boolean().optional(),
+        accessControls: z
+            .object({
+                scopedAdministration: z.boolean().optional(),
+                canEditInStudio: z.boolean().optional(),
+                runtimeAccessTracking: z.string().optional(),
+                restrictTableAccess: z.boolean().optional(),
+                userRole: z.string().optional(),
+                private: z.boolean().optional(),
+                trackable: z.boolean().optional(),
+                uninstallBlocked: z.boolean().optional(),
+                hideOnUI: z.boolean().optional(),
+            })
+            .optional(),
+        licensing: z
+            .object({
+                licensable: z.boolean().optional(),
+                enforceLicense: z.string().optional(),
+                licenseModel: z.string().optional(),
+                licenseCategory: z.string().optional(),
+                subscriptionEntitlement: z.string().optional(),
+            })
+            .optional(),
+        jsLevel: z.string().optional(),
+        menu: z.string().optional(),
+        description: z.string().optional(),
+        logo: z.string().optional(),
+        guidedSetupGuid: z.string().optional(),
+        installedAsDependency: z.boolean().optional(),
+    })
+    .refine((data) => {
+        if (!data.generatedDir.startsWith(data.fluentDir)) {
+            data.generatedDir = path.join(data.fluentDir, data.generatedDir)
+        }
+
+        const sdkDirectories: Array<
+            keyof Omit<
+                typeof data,
+                | 'scope'
+                | 'scopeId'
+                | 'npmUpdateCheck'
+                | 'dependencies'
+                | 'ignoreTransformTableList'
+                | 'modulePaths'
+                | 'staticContentPaths'
+                | 'tsconfigPath'
+                | 'active'
+                | 'licensing'
+                | 'accessControls'
+                | 'jsLevel'
+                | 'menu'
+                | 'logo'
+                | 'guidedSetupGuid'
+                | 'description'
+                | 'installedAsDependency'
+                | 'scripts'
+                | 'tableOutputFormat'
+            >
+        > = [
+            'serverModulesDir',
+            'metadataDir',
+            'fluentDir',
+            'clientDir',
+            'generatedDir',
+            'staticContentDir',
+            'appOutputDir',
+            'sourceDir',
+            'transpiledSourceDir',
+            'packOutputDir',
+            'moduleDir',
+            'compileOutputDir',
+        ]
+
+        sdkDirectories.forEach((dir) => {
+            if (data[dir]) {
+                data[dir] = path.normalize(data[dir])
+            }
+        })
+
+        return data
+    })
+
+export namespace NowConfig {
+    export const FILE_NAME = 'now.config.json'
+
+    export const ERROR_ON_DEPRECATED_PROPS = {
+        transpiledSourceDir: `NowConfig: 'modulePaths' replaces 'transpiledSourceDir', please remove 'transpiledSourceDir'
+        and map original source files to transpiled output using 'modulePaths'
+    
+        Ex:
+          "modulePaths": {
+              "src/server/*.js": "dist/modules/*.js",
+              "src/server/*.ts": "dist/modules/*.js",
+          }
+    
+        If you are not intending to do custom module transpilation, please remove 'transpiledSourceDir'
+        and ensure 'serverModulesDir' is set to the directory containing modules `,
+    }
+
+    /**
+     *
+     * @param config Configuration Records read from now.config.json
+     * @param rootDir Root project directory used to parse tsconfig from tsconfigPath
+     * @param fs FileSystem
+     * @param logger
+     * @returns zod parsed NowConfig
+     */
+    export const parse = (config: Record<string, unknown>, logger: Logger): NowConfig => {
+        checkRemovedProperties(config)
+        replaceDeprecatedFields(config, logger)
+        return getParsedNowConfigData(config)
+    }
+
+    export const parseFromPath = (path: string, fsOrCompiler: FileSystem | Compiler, logger: Logger): NowConfig => {
+        const nowConfig = readNowConfigJsonFile(path, fsOrCompiler)
+        if (!nowConfig) {
+            throw new Error(`Failed to parse config file at path ${path}`)
+        }
+
+        return parse(nowConfig, logger)
+    }
+
+    export const parseFromDirectory = (dir: string, fs: FileSystem, logger: Logger): NowConfig => {
+        return parse(readNowConfigJsonFile(getFilePath(dir), fs) ?? parsePackageJson(dir, fs)['now'] ?? {}, logger)
+    }
+
+    export const exists = (dir: string, fs: FileSystem): boolean => {
+        if (FileSystem.existsSync(fs, getFilePath(dir))) {
+            return true
+        } else if (FileSystem.existsSync(fs, path.join(dir, 'package.json')) && parsePackageJson(dir, fs)['now']) {
+            return true
+        }
+        return false
+    }
+
+    export const getFilePath = (rootDir: string): string => {
+        return path.join(rootDir, FILE_NAME)
+    }
+
+    export function create({ scope, scopeId, ...rest }: Partial<NowConfigOptions> = {}): NowConfig {
+        return NowConfigSchema.parse({
+            scope: scope ?? 'global',
+            scopeId: scopeId ?? GUID(),
+            ...rest,
+        })
+    }
+
+    export function load({
+        rootDir,
+        compiler,
+        fileSystem,
+        logger,
+    }: {
+        rootDir: string
+        compiler: Compiler
+        fileSystem: FileSystem
+        logger: Logger
+    }): NowConfig {
+        const configFilePath = getFilePath(rootDir)
+        if (compiler.getSourceFile(configFilePath)) {
+            return NowConfig.parseFromPath(configFilePath, compiler, logger)
+        }
+
+        if (exists(rootDir, fileSystem)) {
+            return NowConfig.parseFromPath(configFilePath, fileSystem, logger)
+        }
+
+        return NowConfig.create()
+    }
+}
+
+const NOW_CONFIG_SCHEMA = require('../now.config.schema.json')
+
+function getNowConfigFileValidationResults(json: unknown) {
+    const validator = new JsonSchemaValidator()
+    return validator.validate(json, NOW_CONFIG_SCHEMA)
+}
+
+function getParsedNowConfigData(config: Record<string, unknown>): NowConfig {
+    const parsedNowConfig = NowConfigSchema.safeParse(config)
+    if (!parsedNowConfig.success) {
+        let errMsg = `Invalid '${NowConfig.FILE_NAME}' file:\n`
+        parsedNowConfig.error.errors.map((err) => (errMsg += `${err.path}: ${err.message}\n`))
+        throw new Error(errMsg)
+    }
+
+    return parsedNowConfig.data
+}
+
+function validateNowConfigJsonFile(filePath: string, fsOrCompiler: FileSystem | Compiler) {
+    const json: unknown = readJson(filePath, '', fsOrCompiler)
+    if (!isObjectWithStringKeys(json)) {
+        throw new Error(`Config file '${NowConfig.FILE_NAME}' is empty or malformed`)
+    }
+
+    const result = getNowConfigFileValidationResults(json)
+    if (result.errors.length > 0) {
+        throw new Error(`${NowConfig.FILE_NAME} - error: ${formatValidationErrorMessage(result.errors)}`)
+    }
+
+    return json
+}
+
+function formatValidationErrorMessage(errors: ValidationError[]) {
+    return errors
+        .map((e) => {
+            if (!e.path.length) {
+                if (e.message === 'is of prohibited type [object Object]') {
+                    return e.argument.message
+                }
+                return e.message
+            }
+
+            return `"${e.path.join('.')}" ${e.message}`
+        })
+        .join(', ')
+}
+
+function readNowConfigJsonFile(filePath: string, fsOrCompiler: FileSystem | Compiler) {
+    const exists =
+        fsOrCompiler instanceof Compiler
+            ? !!fsOrCompiler.getSourceFile(filePath)
+            : FileSystem.existsSync(fsOrCompiler, filePath)
+
+    if (exists) {
+        return validateNowConfigJsonFile(filePath, fsOrCompiler)
+    }
+
+    return null
+}
+
+function isObjectWithStringKeys(obj: unknown): obj is Record<string, unknown> {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+        return false
+    }
+
+    for (const key in obj) {
+        if (typeof key !== 'string') {
+            return false
+        }
+    }
+
+    return true
+}
+
+const DEPRECATED_FIELDS: Record<string, DeprecatedField> = {
+    moduleDir: { replacedBy: 'serverModulesDir', transfer: true },
+    compileOutputDir: { replacedBy: 'appOutputDir', transfer: true },
+    entitiesDir: { replacedBy: 'fluentDir', transfer: true },
+    transpiledSourceDir: { replacedBy: 'modulePaths' },
+    sourceDir: {},
+}
+
+function replaceDeprecatedFields(config: Record<string, unknown>, logger: Logger) {
+    for (const [name, { replacedBy, transfer }] of Object.entries(DEPRECATED_FIELDS)) {
+        if (name in config) {
+            logger.warn(
+                `'${name}' is deprecated${replacedBy ? `, please replace with '${replacedBy}'` : ' and can be removed'}`
+            )
+
+            if (transfer && replacedBy) {
+                config[replacedBy] = config[name]
+            }
+        }
+    }
+}
+
+function checkRemovedProperties(config: Record<string, any>): void {
+    for (const [property, message] of Object.entries(NowConfig.ERROR_ON_DEPRECATED_PROPS)) {
+        if (property in config) {
+            throw new Error(message)
+        }
+    }
+}

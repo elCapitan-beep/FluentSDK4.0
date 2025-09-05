@@ -1,0 +1,167 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:65224bbc-72d4-469b-8a06-4372fbe34d6d",
+  "metadata": {
+    "timestamp": "2025-09-04T03:09:39.286Z",
+    "tools": {
+      "components": [
+        {
+          "type": "library",
+          "name": "sdk-build-plugins",
+          "group": "@servicenow",
+          "version": "0.0.1",
+          "author": "ServiceNow"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "validate-sbom",
+      "version": "0.0.1",
+      "bom-ref": "pkg:servicenow/validate-sbom@0.0.1?sys_scope_id=11111111111111111111111111111111",
+      "purl": "pkg:servicenow/validate-sbom@0.0.1?sys_scope_id=11111111111111111111111111111111",
+      "externalReferences": [
+        {
+          "url": "https://build.devsnc.com/teams-star3/job/star3/job/groups/job/platform/job/fluent/job/release%252F4.0.0/4/",
+          "type": "build-system",
+          "comment": "As obtained from the environment variable BUILD_URL"
+        },
+        {
+          "url": "git@code.devsnc.com:dev/fluent.git",
+          "type": "vcs",
+          "comment": "As obtained from the environment variable GIT_URL"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "application",
+      "name": "crypto-js",
+      "version": "4.2.0",
+      "bom-ref": "pkg:npm/crypto-js@4.2.0?vcs_url=http%3A%2F%2Fgithub.com%2Fbrix%2Fcrypto-js.git",
+      "author": "Evan Vosberg",
+      "description": "JavaScript library of crypto standards.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/crypto-js@4.2.0?vcs_url=http%3A%2F%2Fgithub.com%2Fbrix%2Fcrypto-js.git",
+      "externalReferences": [
+        {
+          "url": "http://github.com/brix/crypto-js.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "http://github.com/brix/crypto-js",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "crypto",
+      "version": "1.0.0",
+      "bom-ref": "pkg:npm/crypto@1.0.0",
+      "purl": "pkg:npm/crypto@1.0.0"
+    },
+    {
+      "type": "application",
+      "name": "fs",
+      "version": "1.0.0",
+      "bom-ref": "pkg:npm/fs@1.0.0",
+      "purl": "pkg:npm/fs@1.0.0"
+    },
+    {
+      "type": "application",
+      "name": "handlebars",
+      "version": "4.7.8",
+      "bom-ref": "pkg:npm/handlebars@4.7.8?vcs_url=https%3A%2F%2Fgithub.com%2Fhandlebars-lang%2Fhandlebars.js.git",
+      "author": "Yehuda Katz",
+      "description": "Handlebars provides the power necessary to let you build semantic templates effectively with no frustration",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/handlebars@4.7.8?vcs_url=https%3A%2F%2Fgithub.com%2Fhandlebars-lang%2Fhandlebars.js.git",
+      "externalReferences": [
+        {
+          "url": "https://github.com/handlebars-lang/handlebars.js.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://www.handlebarsjs.com/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "source-map",
+      "version": "0.6.1",
+      "bom-ref": "pkg:npm/source-map@0.6.1?vcs_url=http%3A%2F%2Fgithub.com%2Fmozilla%2Fsource-map.git",
+      "author": "Nick Fitzgerald <nfitzgerald@mozilla.com>",
+      "description": "Generates and consumes source maps",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/source-map@0.6.1?vcs_url=http%3A%2F%2Fgithub.com%2Fmozilla%2Fsource-map.git",
+      "externalReferences": [
+        {
+          "url": "http://github.com/mozilla/source-map.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/mozilla/source-map",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/crypto-js@4.2.0?vcs_url=http%3A%2F%2Fgithub.com%2Fbrix%2Fcrypto-js.git"
+    },
+    {
+      "ref": "pkg:npm/crypto@1.0.0"
+    },
+    {
+      "ref": "pkg:npm/fs@1.0.0"
+    },
+    {
+      "ref": "pkg:npm/handlebars@4.7.8?vcs_url=https%3A%2F%2Fgithub.com%2Fhandlebars-lang%2Fhandlebars.js.git"
+    },
+    {
+      "ref": "pkg:npm/source-map@0.6.1?vcs_url=http%3A%2F%2Fgithub.com%2Fmozilla%2Fsource-map.git"
+    },
+    {
+      "ref": "pkg:servicenow/validate-sbom@0.0.1?sys_scope_id=11111111111111111111111111111111",
+      "dependsOn": [
+        "pkg:npm/crypto-js@4.2.0?vcs_url=http%3A%2F%2Fgithub.com%2Fbrix%2Fcrypto-js.git",
+        "pkg:npm/crypto@1.0.0",
+        "pkg:npm/fs@1.0.0",
+        "pkg:npm/handlebars@4.7.8?vcs_url=https%3A%2F%2Fgithub.com%2Fhandlebars-lang%2Fhandlebars.js.git",
+        "pkg:npm/source-map@0.6.1?vcs_url=http%3A%2F%2Fgithub.com%2Fmozilla%2Fsource-map.git"
+      ]
+    }
+  ]
+}

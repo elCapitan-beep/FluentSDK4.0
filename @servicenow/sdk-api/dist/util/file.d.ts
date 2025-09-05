@@ -1,0 +1,4 @@
+import { FileSystem, type File } from '@servicenow/sdk-build-core';
+export declare function writeFileWithParentDirs(fs: FileSystem, { path, content }: File): void;
+export declare function createDirIfNotExists(dirPath: string, fs: FileSystem): void;
+export declare function writeFileStream(fs: FileSystem, filePath: string, content: ReadableStream<Uint8Array>): Promise<void>;

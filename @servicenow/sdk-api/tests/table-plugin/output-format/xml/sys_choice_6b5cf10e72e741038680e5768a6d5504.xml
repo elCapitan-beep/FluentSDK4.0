@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<record_update>
+  <sys_choice action="INSERT_OR_UPDATE">
+    <sys_id>6b5cf10e72e741038680e5768a6d5504</sys_id>
+    <sys_scope display_value="x_test">aaaa1111bbbb2222cccc3333dddd4444</sys_scope>
+    <dependent_value/>
+    <element>status</element>
+    <hint/>
+    <inactive>false</inactive>
+    <inactive_on_update>false</inactive_on_update>
+    <label>In Progress</label>
+    <language>en</language>
+    <name>x_test_complex_table</name>
+    <sequence>20</sequence>
+    <value>in_progress</value>
+  </sys_choice>
+</record_update>

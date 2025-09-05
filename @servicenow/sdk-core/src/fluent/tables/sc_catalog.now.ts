@@ -1,0 +1,70 @@
+import {
+    BooleanColumn,
+    GenericColumn,
+    ReferenceColumn,
+    StringColumn,
+    Table,
+    TranslatedFieldColumn,
+    TranslatedTextColumn,
+} from '../../db'
+
+export const sc_catalog = Table({
+    name: 'sc_catalog',
+    extends: 'sys_metadata',
+    schema: {
+        active: BooleanColumn({ mandatory: false, label: 'Active', read_only: false, active: true, default: true }),
+        description: TranslatedTextColumn({ mandatory: false, label: 'Description', read_only: false, active: true }),
+        desktop_continue_shopping: StringColumn({
+            mandatory: false,
+            label: "'Continue Shopping' page",
+            read_only: false,
+            active: true,
+            maxLength: 3000,
+            dropdown: 'none',
+        }),
+        desktop_home_page: StringColumn({
+            mandatory: false,
+            label: "'Catalog Home' Page",
+            read_only: false,
+            active: true,
+            maxLength: 3000,
+            dropdown: 'none',
+        }),
+        desktop_image: GenericColumn({
+            mandatory: false,
+            label: 'Desktop image',
+            read_only: false,
+            active: true,
+            column_type: 'user_image',
+        }),
+        editors: GenericColumn({
+            mandatory: false,
+            label: 'Editors',
+            read_only: false,
+            active: true,
+            column_type: 'glide_list',
+        }),
+        enable_wish_list: BooleanColumn({
+            mandatory: false,
+            label: 'Enable Wish List',
+            read_only: false,
+            active: true,
+            default: false,
+        }),
+        manager: ReferenceColumn({
+            mandatory: false,
+            label: 'Manager',
+            read_only: false,
+            active: true,
+            referenceTable: 'sys_user',
+        }),
+        sys_id: GenericColumn({
+            mandatory: false,
+            label: 'Sys ID',
+            read_only: false,
+            active: true,
+            column_type: 'GUID',
+        }),
+        title: TranslatedFieldColumn({ mandatory: true, label: 'Title', read_only: false, active: true }),
+    },
+})

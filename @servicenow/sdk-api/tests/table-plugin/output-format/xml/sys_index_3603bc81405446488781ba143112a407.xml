@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<record_update>
+  <sys_index action="INSERT_OR_UPDATE">
+    <sys_id>3603bc81405446488781ba143112a407</sys_id>
+    <sys_scope display_value="x_test">aaaa1111bbbb2222cccc3333dddd4444</sys_scope>
+    <col_name_string>title</col_name_string>
+    <index_name>idx_title_unique</index_name>
+    <logical_table_name>x_test_complex_table</logical_table_name>
+    <unique_index>true</unique_index>
+  </sys_index>
+</record_update>

@@ -1,0 +1,19 @@
+export * from './ApplicationMenu'
+export * from './Property'
+export * from './UserPreference'
+export * from './CrossScopePrivilege'
+export * from './BusinessRule'
+export * from './Acl'
+export * from './Role'
+export * from './Test'
+
+/**
+ * A type of value that can be serialized to JSON. This includes primitives such as numbers, booleans, strings, and null, as well as arrays and objects. Note that certain numeric values can't be expressed in JSON such as Infinity or NaN.
+ */
+export type JsonSerializable =
+    | string
+    | number
+    | boolean
+    | null
+    | JsonSerializable[]
+    | { [key: string]: JsonSerializable }

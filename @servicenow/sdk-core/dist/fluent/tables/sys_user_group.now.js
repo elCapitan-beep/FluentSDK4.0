@@ -1,0 +1,106 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.sys_user_group = void 0;
+const db_1 = require("../../db");
+exports.sys_user_group = (0, db_1.Table)({
+    name: 'sys_user_group',
+    schema: {
+        active: (0, db_1.BooleanColumn)({ mandatory: false, label: 'Active', read_only: false, active: true, default: true }),
+        cost_center: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Cost center',
+            read_only: false,
+            active: true,
+            referenceTable: 'cmn_cost_center',
+        }),
+        default_assignee: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Default assignee',
+            read_only: false,
+            active: true,
+            referenceTable: 'sys_user',
+        }),
+        description: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Description',
+            read_only: false,
+            active: true,
+            maxLength: 1000,
+            dropdown: 'none',
+        }),
+        email: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Group email',
+            read_only: false,
+            active: true,
+            column_type: 'email',
+        }),
+        exclude_manager: (0, db_1.BooleanColumn)({ mandatory: false, label: 'Exclude manager', read_only: false, active: true }),
+        include_members: (0, db_1.BooleanColumn)({ mandatory: false, label: 'Include members', read_only: false, active: true }),
+        manager: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Manager',
+            read_only: false,
+            active: true,
+            referenceTable: 'sys_user',
+        }),
+        name: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Name',
+            read_only: false,
+            active: true,
+            maxLength: 80,
+            dropdown: 'none',
+        }),
+        parent: (0, db_1.ReferenceColumn)({
+            mandatory: false,
+            label: 'Parent',
+            read_only: false,
+            active: true,
+            referenceTable: 'sys_user_group',
+        }),
+        roles: (0, db_1.UserRolesColumn)({ mandatory: false, label: 'Roles', read_only: false, active: true }),
+        source: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Source',
+            read_only: false,
+            active: true,
+            maxLength: 255,
+            dropdown: 'none',
+        }),
+        sys_created_by: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Created by',
+            read_only: false,
+            active: true,
+            maxLength: 40,
+            dropdown: 'none',
+        }),
+        sys_created_on: (0, db_1.DateTimeColumn)({ mandatory: false, label: 'Created', read_only: false, active: true }),
+        sys_id: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Sys ID',
+            read_only: false,
+            active: true,
+            column_type: 'GUID',
+        }),
+        sys_mod_count: (0, db_1.IntegerColumn)({ mandatory: false, label: 'Updates', read_only: false, active: true }),
+        sys_updated_by: (0, db_1.StringColumn)({
+            mandatory: false,
+            label: 'Updated by',
+            read_only: false,
+            active: true,
+            maxLength: 40,
+            dropdown: 'none',
+        }),
+        sys_updated_on: (0, db_1.DateTimeColumn)({ mandatory: false, label: 'Updated', read_only: false, active: true }),
+        type: (0, db_1.GenericColumn)({
+            mandatory: false,
+            label: 'Type',
+            read_only: false,
+            active: true,
+            column_type: 'glide_list',
+        }),
+    },
+});
+//# sourceMappingURL=sys_user_group.now.js.map

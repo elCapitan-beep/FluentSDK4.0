@@ -1,0 +1,46 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:ab80e1c5-755c-4c42-8800-5f4cc8f6a07a",
+  "metadata": {
+    "timestamp": "2025-09-04T03:09:16.025Z",
+    "tools": {
+      "components": [
+        {
+          "type": "library",
+          "name": "sdk-build-plugins",
+          "group": "@servicenow",
+          "version": "0.0.1",
+          "author": "ServiceNow"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "typescript-custom",
+      "version": "0.0.1",
+      "bom-ref": "pkg:servicenow/typescript-custom@0.0.1?sys_scope_id=11111111111111111111111111111111",
+      "purl": "pkg:servicenow/typescript-custom@0.0.1?sys_scope_id=11111111111111111111111111111111",
+      "externalReferences": [
+        {
+          "url": "https://build.devsnc.com/teams-star3/job/star3/job/groups/job/platform/job/fluent/job/release%252F4.0.0/4/",
+          "type": "build-system",
+          "comment": "As obtained from the environment variable BUILD_URL"
+        },
+        {
+          "url": "git@code.devsnc.com:dev/fluent.git",
+          "type": "vcs",
+          "comment": "As obtained from the environment variable GIT_URL"
+        }
+      ]
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:servicenow/typescript-custom@0.0.1?sys_scope_id=11111111111111111111111111111111"
+    }
+  ]
+}

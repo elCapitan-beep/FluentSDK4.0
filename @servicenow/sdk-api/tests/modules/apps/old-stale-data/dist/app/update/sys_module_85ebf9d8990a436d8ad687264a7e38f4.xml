@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<record_update>
+  <sys_module action="INSERT_OR_UPDATE">
+    <sys_id>85ebf9d8990a436d8ad687264a7e38f4</sys_id>
+    <sys_scope display_value="sn_app_a">11111111111111111111111111111111</sys_scope>
+    <content><![CDATA[{
+  "name": "old-stale-data",
+  "version": "0.0.1",
+  "devDependencies": {
+    "@servicenow/sdk": "workspace:*"
+  },
+  "dependencies": {
+    "lodash": "4.17.21"
+  }
+}]]></content>
+    <external_source>false</external_source>
+    <path>sn_app_a/old-stale-data/0.0.1/package.json</path>
+    <sys_name>sn_app_a/old-stale-data/0.0.1/package.json</sys_name>
+  </sys_module>
+</record_update>
